@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hook & Status Studio — Reels, Shorts & WhatsApp Lines</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card-2: #202532;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #6c8cff;
+      --accent-hover: #5878f5;
+      --border: #2b3142;
+      --ok: #2ecc71;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .results {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .item-text {
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+      flex: 1;
+    }
+
+    .copy-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn.copied {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+      min-height: 20px;
+    }
+
+    details {
+      margin-top: 12px;
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .key-row {
+      margin-top: 10px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Hook &amp; Status Studio</h1>
+      <p>Reels/Shorts hooks, social captions, aur WhatsApp status lines — ek tap mein copy karo.</p>
+    </div>
+
+    <div class="panel">
+      <label for="topic">Topic / Mood kya hai?</label>
+      <input id="topic" type="text" placeholder="e.g., exam motivation, late night drive, gym comeback, dosti" />
+
+      <div class="grid-2">
+        <div>
+          <label for="format">Format chuno</label>
+          <select id="format">
+            <option value="Reels / Shorts Hook">Reels / Shorts Hook</option>
+            <option value="Caption">Caption (Reels / Post)</option>
+            <option value="WhatsApp Status">WhatsApp Status Line</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="language">Language style</label>
+          <select id="language">
+            <option value="Hinglish">Hinglish (Natural)</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+          </select>
+        </div>
+      </div>
+
+      <details>
+        <summary>Gemini API Key Settings (Saved in Browser)</summary>
+        <div class="key-row">
+          <label for="apiKey">Google AI Studio API Key</label>
+          <input id="apiKey" type="password" placeholder="AIza..." />
+          <div class="hint">Key sirf tumhare isi phone ke browser mein save rahegi.</div>
+        </div>
+      </details>
+
+      <button id="generateBtn" class="btn" type="button">Generate Lines</button>
+    </div>
+
+    <div id="status" class="status"></div>
+    <div id="results" class="results"></div>
+  </div>
+
+  <script>
+    const apiKeyInput = document.getElementById("apiKey");
+    const topicInput = document.getElementById("topic");
+    const formatSelect = document.getElementById("format");
+    const languageSelect = document.getElementById("language");
+    const generateBtn = document.getElementById("generateBtn");
+    const statusEl = document.getElementById("status");
+    const resultsEl = document.getElementById("results");
+
+    const STORAGE_KEY = "hook_status_studio_gemini_key";
+    const savedKey = localStorage.getItem(STORAGE_KEY);
+    if (savedKey) {
+      apiKeyInput.value = savedKey;
+    }
+
+    apiKeyInput.addEventListener("input", () => {
+      localStorage.setItem(STORAGE_KEY, apiKeyInput.value.trim());
+    });
+
+    function renderItems(lines) {
+      resultsEl.innerHTML = "";
+      lines.forEach((line) => {
+        const card = document.createElement("div");
+        card.className = "item";
+
+        const textDiv = document.createElement("div");
+        textDiv.className = "item-text";
+        textDiv.textContent = line;
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-btn";
+        copyBtn.type = "button";
+        copyBtn.textContent = "Copy";
+
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(line);
+            copyBtn.textContent = "Copied";
+            copyBtn.classList.add("copied");
+            setTimeout(() => {
+              copyBtn.textContent = "Copy";
+              copyBtn.classList.remove("copied");
+            }, 1400);
+          } catch {
+            copyBtn.textContent = "Select";
+          }
+        });
+
+        card.appendChild(textDiv);
+        card.appendChild(copyBtn);
+        resultsEl.appendChild(card);
+      });
+    }
+
+    generateBtn.addEventListener("click", async () => {
+      const key = apiKeyInput.value.trim();
+      const topic = topicInput.value.trim();
+      const format = formatSelect.value;
+      const language = languageSelect.value;
+
+      if (!key) {
+        statusEl.textContent = "Pehle 'Gemini API Key Settings' khol kar apni API key daalo.";
+        return;
+      }
+      if (!topic) {
+        statusEl.textContent = "Koi topic ya mood toh likho pehle!";
+        return;
+      }
+
+      generateBtn.disabled = true;
+      statusEl.textContent = "Lines ban rahi hain...";
+      resultsEl.innerHTML = "";
+
+      const prompt = `Give me 6 crisp, punchy, ready-to-use options for "${format}" on the topic "${topic}" in ${language}.
+Rules:
+- Keep each option concise and impactful (especially short if format is WhatsApp Status Line).
+- No numbering, no bullet symbols, no intro or outro text.
+- Output each option on its own separate line.`;
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }]
+            })
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || "API request failed");
+        }
+
+        const rawText =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text || "")
+            .join("\n") || "";
+
+        const lines = rawText
+          .split("\n")
+          .map((l) => l.replace(/^[-*•\d.)]+\s*/, "").trim())
+          .filter(Boolean);
+
+        if (!lines.length) {
+          statusEl.textContent = "Koi output nahi aaya, ek baar phir try karo.";
+        } else {
+          statusEl.textContent = `${lines.length} options ready (${format}):`;
+          renderItems(lines);
+        }
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message}`;
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
