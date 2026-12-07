@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hook & Status Studio — AI Reels, Shorts & Captions</title>
+  <title>Hook & Caption Studio — AI Content Generator</title>
   <style>
     :root {
-      --bg: #090b10;
-      --bg-glow: #141b2d;
-      --card: #121621;
-      --card-2: #191f2e;
-      --text: #f4f6fb;
-      --muted: #939db4;
-      --accent: #6366f1;
-      --accent-2: #8b5cf6;
-      --border: #252d40;
-      --ok: #10b981;
-      --err: #f87171;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --indigo: #4f46e5;
+      --violet: #7c3aed;
+      --rose: #ec4899;
+      --teal: #0d9488;
+      --ok: #059669;
+      --err: #dc2626;
     }
 
     * { box-sizing: border-box; }
@@ -24,10 +25,14 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top center, var(--bg-glow) 0%, var(--bg) 55%);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(236, 72, 153, 0.10), transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(13, 148, 136, 0.08), transparent 40%),
+        var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 18px 14px 40px;
+      padding: 22px 14px 44px;
       min-height: 100vh;
     }
 
@@ -39,29 +44,37 @@
     .hero {
       text-align: center;
       margin-bottom: 18px;
-      padding-top: 4px;
     }
 
     .badge {
-      display: inline-block;
-      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #c7d2fe;
-      background: rgba(99, 102, 241, 0.16);
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      padding: 4px 10px;
+      color: var(--indigo);
+      background: linear-gradient(90deg, rgba(79, 70, 229, 0.12), rgba(236, 72, 153, 0.12));
+      border: 1px solid rgba(79, 70, 229, 0.22);
+      padding: 5px 12px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--indigo), var(--rose));
     }
 
     .hero h1 {
       margin: 0 0 6px;
-      font-size: 1.65rem;
+      font-size: 1.7rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #0f172a 15%, var(--indigo) 65%, var(--violet) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -69,81 +82,88 @@
     .hero p {
       margin: 0;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
 
     .panel {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 20px;
+      padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--indigo), var(--violet), var(--rose), var(--teal));
     }
 
     label {
       display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
+      font-size: 0.84rem;
+      color: var(--text);
       margin-bottom: 6px;
       font-weight: 600;
     }
 
     input, select {
       width: 100%;
-      background: var(--card-2);
+      background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 13px;
       font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
     input:focus, select:focus {
-      border-color: var(--accent);
+      background: #ffffff;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
     }
 
     .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
-      margin-top: 9px;
+      margin-top: 10px;
     }
 
     .chip {
-      background: var(--card-2);
-      color: #cbd5e1;
+      background: #ffffff;
+      color: #334155;
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 11px;
+      padding: 5px 12px;
       font-size: 0.78rem;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
-    .chip:active, .chip:hover {
-      border-color: var(--accent);
-      color: #ffffff;
-      background: rgba(99, 102, 241, 0.18);
+    .chip:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: rgba(79, 70, 229, 0.06);
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
+    .field-group {
       margin-top: 14px;
-    }
-
-    @media (max-width: 560px) {
-      .grid-3 { grid-template-columns: 1fr; }
     }
 
     details {
       margin-top: 14px;
-      background: var(--card-2);
+      background: var(--surface-alt);
       border-radius: 12px;
       padding: 10px 12px;
       border: 1px solid var(--border);
@@ -152,7 +172,7 @@
     summary {
       cursor: pointer;
       font-size: 0.82rem;
-      color: var(--muted);
+      color: #334155;
       font-weight: 600;
       user-select: none;
     }
@@ -167,17 +187,17 @@
 
     .btn {
       width: 100%;
-      margin-top: 14px;
+      margin-top: 16px;
       padding: 13px 16px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-      color: #fff;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 55%, var(--rose) 100%);
+      color: #ffffff;
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.32);
-      transition: opacity 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.24);
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     .btn:active { transform: scale(0.99); }
@@ -195,22 +215,23 @@
     .status {
       color: var(--muted);
       font-size: 0.86rem;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .status.error { color: var(--err); }
 
     .copy-all-btn {
       display: none;
-      background: rgba(99, 102, 241, 0.16);
-      color: #c7d2fe;
-      border: 1px solid rgba(99, 102, 241, 0.4);
-      border-radius: 8px;
-      padding: 5px 10px;
+      background: #ffffff;
+      color: var(--indigo);
+      border: 1px solid rgba(79, 70, 229, 0.35);
+      border-radius: 9px;
+      padding: 6px 11px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
 
     .results {
@@ -219,15 +240,20 @@
     }
 
     .item {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-left: 4px solid var(--indigo);
       border-radius: 14px;
       padding: 13px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
+
+    .item:nth-child(3n+2) { border-left-color: var(--violet); }
+    .item:nth-child(3n+3) { border-left-color: var(--rose); }
 
     .item-left {
       display: flex;
@@ -237,12 +263,12 @@
     }
 
     .num {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      color: #a5b4fc;
-      background: rgba(99, 102, 241, 0.14);
-      border-radius: 6px;
-      padding: 2px 7px;
+      color: var(--indigo);
+      background: rgba(79, 70, 229, 0.1);
+      border-radius: 7px;
+      padding: 2px 8px;
       margin-top: 2px;
       flex-shrink: 0;
     }
@@ -255,26 +281,34 @@
     }
 
     .copy-btn {
-      background: var(--card-2);
+      background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 7px 11px;
+      padding: 7px 12px;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: #ffffff;
     }
 
     .copy-btn.copied, .copy-all-btn.copied {
       border-color: var(--ok);
       color: var(--ok);
+      background: rgba(5, 150, 105, 0.08);
     }
 
     .footer {
       text-align: center;
-      margin-top: 22px;
-      font-size: 0.76rem;
+      margin-top: 24px;
+      font-size: 0.78rem;
       color: var(--muted);
     }
   </style>
@@ -282,52 +316,30 @@
 <body>
   <div class="wrap">
     <div class="hero">
-      <div class="badge">AI Creator Tool</div>
-      <h1>Hook &amp; Status Studio</h1>
-      <p>Reels/Shorts hooks, viral captions aur WhatsApp status — ek tap mein ready.</p>
+      <div class="badge"><span class="dot"></span>AI Creator Studio</div>
+      <h1>Hook &amp; Caption Studio</h1>
+      <p>Create scroll-stopping hooks, captions, and status lines in one click.</p>
     </div>
 
     <div class="panel">
-      <label for="topic">Topic / Mood kya hai?</label>
-      <input id="topic" type="text" placeholder="Jaise: Exam motivation, Gym mindset, Late night..." />
+      <label for="topic">Topic or Mood</label>
+      <input id="topic" type="text" placeholder="e.g., Exam motivation, Gym grind, Late night focus..." />
 
       <div class="chips" id="topicChips">
-        <button type="button" class="chip" data-topic="Exam motivation">Exam motivation</button>
-        <button type="button" class="chip" data-topic="Gym & fitness grind">Gym &amp; fitness</button>
-        <button type="button" class="chip" data-topic="Silent attitude & self-respect">Attitude</button>
-        <button type="button" class="chip" data-topic="Late night overthinking">Late night</button>
-        <button type="button" class="chip" data-topic="Middle class hustle & success">Hustle</button>
+        <button type="button" class="chip" data-topic="Exam motivation">Exam Motivation</button>
+        <button type="button" class="chip" data-topic="Gym and fitness mindset">Gym &amp; Fitness</button>
+        <button type="button" class="chip" data-topic="Silent attitude and self-respect">Attitude</button>
+        <button type="button" class="chip" data-topic="Late night overthinking and calm">Late Night</button>
+        <button type="button" class="chip" data-topic="Hustle and consistency">Hustle</button>
       </div>
 
-      <div class="grid-3">
-        <div>
-          <label for="format">Format chuno</label>
-          <select id="format">
-            <option value="Reels / Shorts Hook">Reels / Shorts Hook</option>
-            <option value="Instagram Caption">Instagram Caption</option>
-            <option value="WhatsApp Status">WhatsApp Status</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="tone">Vibe / Tone</label>
-          <select id="tone">
-            <option value="Punchy & Viral">Punchy &amp; Viral</option>
-            <option value="Savage & Bold">Savage &amp; Bold</option>
-            <option value="Emotional & Deep">Emotional &amp; Deep</option>
-            <option value="Funny & Relatable">Funny &amp; Relatable</option>
-            <option value="Short & Aesthetic">Short &amp; Aesthetic</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="language">Language style</label>
-          <select id="language">
-            <option value="Hinglish">Hinglish</option>
-            <option value="English">English</option>
-            <option value="Hindi">Hindi</option>
-          </select>
-        </div>
+      <div class="field-group">
+        <label for="format">Select Format</label>
+        <select id="format">
+          <option value="Reels / Shorts Hook">Reels / Shorts Hook</option>
+          <option value="Instagram Caption">Instagram Caption</option>
+          <option value="WhatsApp Status">WhatsApp Status</option>
+        </select>
       </div>
 
       <details>
@@ -335,7 +347,7 @@
         <div class="key-row">
           <label for="apiKey">Google AI Studio API Key</label>
           <input id="apiKey" type="password" placeholder="AIzaSy..." />
-          <div class="hint">Key sirf tumhare isi phone ke browser mein save rahegi.</div>
+          <div class="hint">Your key stays saved locally in this browser only.</div>
         </div>
       </details>
 
@@ -348,15 +360,13 @@
     </div>
     <div id="results" class="results"></div>
 
-    <div class="footer">Built for creators • Fast &amp; Free</div>
+    <div class="footer">Hook &amp; Caption Studio • Built for Creators</div>
   </div>
 
   <script>
     const apiKeyInput = document.getElementById("apiKey");
     const topicInput = document.getElementById("topic");
     const formatSelect = document.getElementById("format");
-    const toneSelect = document.getElementById("tone");
-    const languageSelect = document.getElementById("language");
     const generateBtn = document.getElementById("generateBtn");
     const statusEl = document.getElementById("status");
     const resultsEl = document.getElementById("results");
@@ -425,7 +435,7 @@
 
         const copyBtn = document.createElement("button");
         copyBtn.className = "copy-btn";
-        copyBtn.type = "button";
+        copyBtn.type="button";
         copyBtn.textContent = "Copy";
         copyBtn.addEventListener("click", () => copyText(line, copyBtn, "Copy"));
 
@@ -439,36 +449,32 @@
       const key = apiKeyInput.value.trim();
       const topic = topicInput.value.trim();
       const format = formatSelect.value;
-      const tone = toneSelect.value;
-      const language = languageSelect.value;
 
       statusEl.classList.remove("error");
 
       if (!key) {
         statusEl.classList.add("error");
-        statusEl.textContent = "Pehle 'Gemini API Key Settings' khol kar apni key paste karo.";
+        statusEl.textContent = "Please open Gemini API Key Settings and paste your API key first.";
         return;
       }
 
       if (!topic) {
         statusEl.classList.add("error");
-        statusEl.textContent = "Koi topic likho ya upar ke buttons mein se ek chuno.";
+        statusEl.textContent = "Enter a topic or pick one of the quick topic buttons above.";
         return;
       }
 
       generateBtn.disabled = true;
       copyAllBtn.style.display = "none";
-      statusEl.textContent = "Lines ban rahi hain...";
+      statusEl.textContent = "Generating lines...";
       resultsEl.innerHTML = "";
 
       const prompt = `Write exactly 6 ${format} options on the topic "${topic}".
-Language: ${language} (natural everyday style, easy to read).
-Tone/Vibe: ${tone}.
 
 Strict formatting rules:
-- Separate each option using exactly "|||" on a single line, with NO line breaks inside an option.
-- Do NOT use numbering (1., 2.), bullet points, quotes, or intro/outro text.
-- Keep each option crisp, scroll-stopping, and complete in one single block.`;
+- Separate each option using "|||" on a single line, with NO line breaks inside an option.
+- Do NOT use numbering (1., 2.), bullet points, quotation marks, or intro/outro text.
+- Keep each option crisp, engaging, and complete in one single block.`;
 
       try {
         const res = await fetch(
@@ -497,10 +503,10 @@ Strict formatting rules:
           .filter(Boolean);
 
         if (!lines.length) {
-          throw new Error("Koi line generate nahi hui, dubara try karo.");
+          throw new Error("No lines were generated. Please try again.");
         }
 
-        statusEl.textContent = `${lines.length} options ready (${format}):`;
+        statusEl.textContent = `${lines.length} ${format} options ready:`;
         renderItems(lines);
       } catch (err) {
         statusEl.classList.add("error");
