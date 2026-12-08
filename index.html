@@ -41,7 +41,7 @@
     }
 
     .wrap {
-      max-width: 680px;
+      max-width: 700px;
       margin: 0 auto;
     }
 
@@ -297,20 +297,18 @@
       border-radius: 14px;
       padding: 13px 14px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column;
+      gap: 10px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
 
     .item:nth-child(3n+2) { border-left-color: var(--violet); }
     .item:nth-child(3n+3) { border-left-color: var(--rose); }
 
-    .item-left {
+    .item-top {
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      flex: 1;
     }
 
     .num {
@@ -333,28 +331,35 @@
       color: var(--text);
       line-height: 1.48;
       word-break: break-word;
+      flex: 1;
     }
 
-    .copy-btn {
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+
+    .action-btn {
       background: var(--surface-alt);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
+      padding: 6px 11px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      flex-shrink: 0;
       transition: all 0.15s ease;
     }
 
-    .copy-btn:hover {
+    .action-btn:hover {
       border-color: var(--indigo);
       color: var(--indigo);
       background: #ffffff;
     }
 
-    .copy-btn.copied, .copy-all-btn.copied {
+    .action-btn.copied, .copy-all-btn.copied {
       border-color: var(--ok);
       color: var(--ok);
       background: rgba(5, 150, 105, 0.08);
@@ -422,6 +427,25 @@
         </div>
 
         <div>
+          <label for="emojiLevel">Emoji Vibe</label>
+          <select id="emojiLevel">
+            <option value="Balanced">Balanced</option>
+            <option value="No Emoji">No Emoji (Clean)</option>
+            <option value="Extra Vibe">Extra Vibe (More Emojis)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="hashtagsMode">Hashtags</label>
+          <select id="hashtagsMode">
+            <option value="Without Hashtags">Clean Line Only</option>
+            <option value="With Hashtags">Include Hashtags</option>
+          </select>
+        </div>
+
+        <div>
           <label for="fontStyle">Caption Font Style</label>
           <select id="fontStyle">
             <option value="modern">Clean Modern</option>
@@ -464,6 +488,8 @@
     const formatSelect = document.getElementById("format");
     const languageSelect = document.getElementById("language");
     const writingTypeSelect = document.getElementById("writingType");
+    const emojiLevelSelect = document.getElementById("emojiLevel");
+    const hashtagsModeSelect = document.getElementById("hashtagsMode");
     const fontStyleSelect = document.getElementById("fontStyle");
     const fontPreviewSample = document.getElementById("fontPreviewSample");
     const generateBtn = document.getElementById("generateBtn");
@@ -557,52 +583,73 @@
       }
     }
 
+    async function shareOrCopy(text, btn) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ text });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      copyText(text, btn, "Share");
+    }
+
     copyAllBtn.addEventListener("click", () => {
       if (!currentLines.length) return;
       copyText(currentLines.join("\n\n"), copyAllBtn, "Copy All");
     });
 
-    function renderItems(lines) {
-      resultsEl.innerHTML = "";
-      currentLines = lines;
-      copyAllBtn.style.display = lines.length ? "inline-block" : "none";
+    function buildPrompt({ topic, format, language, writingType, emojiLevel, hashtagsMode, referenceLine }) {
+      const languageInstruction =
+        language === "Hinglish"
+          ? "Write in natural Hinglish (Hindi written in Roman/Latin alphabet, everyday creator style)."
+          : language === "Hindi"
+            ? "Write in natural Hindi (Devanagari script)."
+            : "Write in natural, punchy English.";
 
-      lines.forEach((line, idx) => {
-        const card = document.createElement("div");
-        card.className = "item";
+      const styleInstruction =
+        writingType && writingType !== "Any Style (Default)"
+          ? `Writing style preference: ${writingType}.`
+          : "";
 
-        const left = document.createElement("div");
-        left.className = "item-left";
+      const emojiInstruction =
+        emojiLevel === "No Emoji"
+          ? "Do NOT use any emojis at all."
+          : emojiLevel === "Extra Vibe"
+            ? "Use expressive, trendy emojis naturally to boost vibe."
+            : "Use 1 or 2 relevant emojis only where helpful.";
 
-        const num = document.createElement("span");
-        num.className = "num";
-        num.textContent = idx + 1;
+      const hashtagInstruction =
+        hashtagsMode === "With Hashtags"
+          ? "Append 3 to 5 relevant, clean hashtags at the end of each option."
+          : "Do NOT include any hashtags.";
 
-        const textDiv = document.createElement("div");
-        textDiv.className = "item-text";
-        textDiv.textContent = line;
+      const referenceInstruction = referenceLine
+        ? `Generate fresh variations inspired by the vibe and angle of this line: "${referenceLine}".`
+        : "";
 
-        left.appendChild(num);
-        left.appendChild(textDiv);
+      return `Write exactly 6 ${format} options on the topic "${topic}".
+${languageInstruction}
+${styleInstruction}
+${emojiInstruction}
+${hashtagInstruction}
+${referenceInstruction}
 
-        const copyBtn = document.createElement("button");
-        copyBtn.className = "copy-btn";
-        copyBtn.type = "button";
-        copyBtn.textContent = "Copy";
-        copyBtn.addEventListener("click", () => copyText(line, copyBtn, "Copy"));
-
-        card.appendChild(left);
-        card.appendChild(copyBtn);
-        resultsEl.appendChild(card);
-      });
+Strict formatting rules:
+- Separate each option using "|||" on a single line, with NO line breaks inside an option.
+- Do NOT use numbering (1., 2.), bullet points, quotation marks, or intro/outro text.
+- Keep each option crisp, engaging, and complete in one single block.`;
     }
 
-    generateBtn.addEventListener("click", async () => {
+    async function runGeneration({ referenceLine = "" } = {}) {
       const key = apiKeyInput.value.trim();
       const topic = topicInput.value.trim();
       const format = formatSelect.value;
       const language = languageSelect.value;
       const writingType = writingTypeSelect.value;
+      const emojiLevel = emojiLevelSelect.value;
+      const hashtagsMode = hashtagsModeSelect.value;
 
       statusEl.classList.remove("error");
 
@@ -620,29 +667,18 @@
 
       generateBtn.disabled = true;
       copyAllBtn.style.display = "none";
-      statusEl.textContent = "Generating lines...";
+      statusEl.textContent = referenceLine ? "Generating more like this..." : "Generating lines...";
       resultsEl.innerHTML = "";
 
-      const languageInstruction =
-        language === "Hinglish"
-          ? "Write in natural Hinglish (Hindi written in Roman/Latin alphabet, everyday creator style)."
-          : language === "Hindi"
-            ? "Write in natural Hindi (Devanagari script)."
-            : "Write in natural, punchy English.";
-
-      const styleInstruction =
-        writingType && writingType !== "Any Style (Default)"
-          ? `Writing style preference: ${writingType}.`
-          : "";
-
-      const prompt = `Write exactly 6 ${format} options on the topic "${topic}".
-${languageInstruction}
-${styleInstruction}
-
-Strict formatting rules:
-- Separate each option using "|||" on a single line, with NO line breaks inside an option.
-- Do NOT use numbering (1., 2.), bullet points, quotation marks, or intro/outro text.
-- Keep each option crisp, engaging, and complete in one single block.`;
+      const prompt = buildPrompt({
+        topic,
+        format,
+        language,
+        writingType,
+        emojiLevel,
+        hashtagsMode,
+        referenceLine
+      });
 
       try {
         const res = await fetch(
@@ -682,7 +718,66 @@ Strict formatting rules:
       } finally {
         generateBtn.disabled = false;
       }
-    });
+    }
+
+    function renderItems(lines) {
+      resultsEl.innerHTML = "";
+      currentLines = lines;
+      copyAllBtn.style.display = lines.length ? "inline-block" : "none";
+
+      lines.forEach((line, idx) => {
+        const card = document.createElement("div");
+        card.className = "item";
+
+        const top = document.createElement("div");
+        top.className = "item-top";
+
+        const num = document.createElement("span");
+        num.className = "num";
+        num.textContent = idx + 1;
+
+        const textDiv = document.createElement("div");
+        textDiv.className = "item-text";
+        textDiv.textContent = line;
+
+        top.appendChild(num);
+        top.appendChild(textDiv);
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
+        const moreBtn = document.createElement("button");
+        moreBtn.className = "action-btn";
+        moreBtn.type = "button";
+        moreBtn.textContent = "More Like This";
+        moreBtn.addEventListener("click", () => {
+          runGeneration({ referenceLine: line });
+          window.scrollTo({ top: resultsEl.offsetTop - 20, behavior: "smooth" });
+        });
+
+        const shareBtn = document.createElement("button");
+        shareBtn.className = "action-btn";
+        shareBtn.type = "button";
+        shareBtn.textContent = "Share";
+        shareBtn.addEventListener("click", () => shareOrCopy(line, shareBtn));
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "action-btn";
+        copyBtn.type = "button";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => copyText(line, copyBtn, "Copy"));
+
+        actions.appendChild(moreBtn);
+        actions.appendChild(shareBtn);
+        actions.appendChild(copyBtn);
+
+        card.appendChild(top);
+        card.appendChild(actions);
+        resultsEl.appendChild(card);
+      });
+    }
+
+    generateBtn.addEventListener("click", () => runGeneration());
   </script>
 </body>
 </html>
