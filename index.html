@@ -41,7 +41,7 @@
     }
 
     .wrap {
-      max-width: 660px;
+      max-width: 680px;
       margin: 0 auto;
     }
 
@@ -118,6 +118,12 @@
       font-weight: 600;
     }
 
+    .opt-tag {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
     input, select {
       width: 100%;
       background: var(--surface-alt);
@@ -161,15 +167,49 @@
       background: rgba(79, 70, 229, 0.06);
     }
 
-    .grid-3 {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
       margin-top: 14px;
     }
 
-    @media (max-width: 580px) {
-      .grid-3 { grid-template-columns: 1fr; }
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .font-preview-box {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .font-preview-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .font-preview-sample {
+      font-family: var(--caption-font);
+      font-weight: var(--caption-weight);
+      letter-spacing: var(--caption-spacing);
+      text-transform: var(--caption-transform);
+      font-size: 0.92rem;
+      color: var(--indigo);
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     details {
@@ -348,7 +388,7 @@
         <button type="button" class="chip" data-topic="Hustle and consistency">Hustle</button>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-2">
         <div>
           <label for="format">Select Format</label>
           <select id="format">
@@ -366,6 +406,20 @@
             <option value="Hindi">Hindi</option>
           </select>
         </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="writingType">Writing Style <span class="opt-tag">(Optional)</span></label>
+          <select id="writingType">
+            <option value="Any Style (Default)">Any Style (Default)</option>
+            <option value="Rhyming & Catchy">Rhyming &amp; Catchy</option>
+            <option value="Punchy One-Liner">Punchy One-Liner</option>
+            <option value="Story & Relatable">Story &amp; Relatable</option>
+            <option value="Question / Curiosity">Question / Curiosity</option>
+            <option value="Poetic & Lyrical">Poetic &amp; Lyrical</option>
+          </select>
+        </div>
 
         <div>
           <label for="fontStyle">Caption Font Style</label>
@@ -376,6 +430,10 @@
             <option value="mono">Minimal Mono</option>
             <option value="rounded">Playful Rounded</option>
           </select>
+          <div class="font-preview-box">
+            <span class="font-preview-label">Preview</span>
+            <span id="fontPreviewSample" class="font-preview-sample">Sample Caption Look 123</span>
+          </div>
         </div>
       </div>
 
@@ -405,7 +463,9 @@
     const topicInput = document.getElementById("topic");
     const formatSelect = document.getElementById("format");
     const languageSelect = document.getElementById("language");
+    const writingTypeSelect = document.getElementById("writingType");
     const fontStyleSelect = document.getElementById("fontStyle");
+    const fontPreviewSample = document.getElementById("fontPreviewSample");
     const generateBtn = document.getElementById("generateBtn");
     const statusEl = document.getElementById("status");
     const resultsEl = document.getElementById("results");
@@ -419,31 +479,36 @@
         font: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         weight: "400",
         spacing: "normal",
-        transform: "none"
+        transform: "none",
+        sample: "Sample Caption Look 123"
       },
       bold: {
         font: 'Impact, "Arial Black", system-ui, sans-serif',
         weight: "800",
-        spacing: "0.02em",
-        transform: "none"
+        spacing: "0.025em",
+        transform: "none",
+        sample: "BOLD IMPACT CAPTION 123"
       },
       serif: {
         font: 'Georgia, "Times New Roman", Times, serif',
         weight: "500",
         spacing: "0.01em",
-        transform: "none"
+        transform: "none",
+        sample: "Classic Serif Caption 123"
       },
       mono: {
         font: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
         weight: "500",
         spacing: "-0.02em",
-        transform: "none"
+        transform: "none",
+        sample: "minimal_mono_caption_123"
       },
       rounded: {
         font: '"Trebuchet MS", "Segoe UI Rounded", system-ui, sans-serif',
         weight: "600",
         spacing: "0.015em",
-        transform: "none"
+        transform: "none",
+        sample: "Playful Rounded Look 123"
       }
     };
 
@@ -454,6 +519,7 @@
       root.setProperty("--caption-weight", preset.weight);
       root.setProperty("--caption-spacing", preset.spacing);
       root.setProperty("--caption-transform", preset.transform);
+      fontPreviewSample.textContent = preset.sample;
     }
 
     fontStyleSelect.addEventListener("change", () => {
@@ -536,6 +602,7 @@
       const topic = topicInput.value.trim();
       const format = formatSelect.value;
       const language = languageSelect.value;
+      const writingType = writingTypeSelect.value;
 
       statusEl.classList.remove("error");
 
@@ -563,8 +630,14 @@
             ? "Write in natural Hindi (Devanagari script)."
             : "Write in natural, punchy English.";
 
+      const styleInstruction =
+        writingType && writingType !== "Any Style (Default)"
+          ? `Writing style preference: ${writingType}.`
+          : "";
+
       const prompt = `Write exactly 6 ${format} options on the topic "${topic}".
 ${languageInstruction}
+${styleInstruction}
 
 Strict formatting rules:
 - Separate each option using "|||" on a single line, with NO line breaks inside an option.
