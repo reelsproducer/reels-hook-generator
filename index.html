@@ -18,6 +18,10 @@
       --teal: #0d9488;
       --ok: #059669;
       --err: #dc2626;
+      --caption-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --caption-weight: 400;
+      --caption-spacing: normal;
+      --caption-transform: none;
     }
 
     * { box-sizing: border-box; }
@@ -26,8 +30,8 @@
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.10), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(236, 72, 153, 0.10), transparent 34%),
+        radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(236, 72, 153, 0.11), transparent 34%),
         radial-gradient(circle at 50% 95%, rgba(13, 148, 136, 0.08), transparent 40%),
         var(--bg);
       color: var(--text);
@@ -37,7 +41,7 @@
     }
 
     .wrap {
-      max-width: 640px;
+      max-width: 660px;
       margin: 0 auto;
     }
 
@@ -120,8 +124,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 13px;
-      font-size: 0.95rem;
+      padding: 11px 12px;
+      font-size: 0.94rem;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
@@ -157,8 +161,15 @@
       background: rgba(79, 70, 229, 0.06);
     }
 
-    .field-group {
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
       margin-top: 14px;
+    }
+
+    @media (max-width: 580px) {
+      .grid-3 { grid-template-columns: 1fr; }
     }
 
     details {
@@ -274,9 +285,13 @@
     }
 
     .item-text {
-      font-size: 0.94rem;
+      font-family: var(--caption-font);
+      font-weight: var(--caption-weight);
+      letter-spacing: var(--caption-spacing);
+      text-transform: var(--caption-transform);
+      font-size: 0.96rem;
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.48;
       word-break: break-word;
     }
 
@@ -333,13 +348,35 @@
         <button type="button" class="chip" data-topic="Hustle and consistency">Hustle</button>
       </div>
 
-      <div class="field-group">
-        <label for="format">Select Format</label>
-        <select id="format">
-          <option value="Reels / Shorts Hook">Reels / Shorts Hook</option>
-          <option value="Instagram Caption">Instagram Caption</option>
-          <option value="WhatsApp Status">WhatsApp Status</option>
-        </select>
+      <div class="grid-3">
+        <div>
+          <label for="format">Select Format</label>
+          <select id="format">
+            <option value="Reels / Shorts Hook">Reels / Shorts Hook</option>
+            <option value="Instagram Caption">Instagram Caption</option>
+            <option value="WhatsApp Status">WhatsApp Status</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="language">Select Language</label>
+          <select id="language">
+            <option value="Hinglish">Hinglish</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="fontStyle">Caption Font Style</label>
+          <select id="fontStyle">
+            <option value="modern">Clean Modern</option>
+            <option value="bold">Bold Impact</option>
+            <option value="serif">Classic Serif</option>
+            <option value="mono">Minimal Mono</option>
+            <option value="rounded">Playful Rounded</option>
+          </select>
+        </div>
       </div>
 
       <details>
@@ -367,6 +404,8 @@
     const apiKeyInput = document.getElementById("apiKey");
     const topicInput = document.getElementById("topic");
     const formatSelect = document.getElementById("format");
+    const languageSelect = document.getElementById("language");
+    const fontStyleSelect = document.getElementById("fontStyle");
     const generateBtn = document.getElementById("generateBtn");
     const statusEl = document.getElementById("status");
     const resultsEl = document.getElementById("results");
@@ -374,6 +413,53 @@
 
     const STORAGE_KEY = "hook_status_studio_gemini_key";
     let currentLines = [];
+
+    const FONT_PRESETS = {
+      modern: {
+        font: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        weight: "400",
+        spacing: "normal",
+        transform: "none"
+      },
+      bold: {
+        font: 'Impact, "Arial Black", system-ui, sans-serif',
+        weight: "800",
+        spacing: "0.02em",
+        transform: "none"
+      },
+      serif: {
+        font: 'Georgia, "Times New Roman", Times, serif',
+        weight: "500",
+        spacing: "0.01em",
+        transform: "none"
+      },
+      mono: {
+        font: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+        weight: "500",
+        spacing: "-0.02em",
+        transform: "none"
+      },
+      rounded: {
+        font: '"Trebuchet MS", "Segoe UI Rounded", system-ui, sans-serif',
+        weight: "600",
+        spacing: "0.015em",
+        transform: "none"
+      }
+    };
+
+    function applyFontStyle(styleKey) {
+      const preset = FONT_PRESETS[styleKey] || FONT_PRESETS.modern;
+      const root = document.documentElement.style;
+      root.setProperty("--caption-font", preset.font);
+      root.setProperty("--caption-weight", preset.weight);
+      root.setProperty("--caption-spacing", preset.spacing);
+      root.setProperty("--caption-transform", preset.transform);
+    }
+
+    fontStyleSelect.addEventListener("change", () => {
+      applyFontStyle(fontStyleSelect.value);
+    });
+    applyFontStyle(fontStyleSelect.value);
 
     const savedKey = localStorage.getItem(STORAGE_KEY);
     if (savedKey) {
@@ -435,7 +521,7 @@
 
         const copyBtn = document.createElement("button");
         copyBtn.className = "copy-btn";
-        copyBtn.type="button";
+        copyBtn.type = "button";
         copyBtn.textContent = "Copy";
         copyBtn.addEventListener("click", () => copyText(line, copyBtn, "Copy"));
 
@@ -449,6 +535,7 @@
       const key = apiKeyInput.value.trim();
       const topic = topicInput.value.trim();
       const format = formatSelect.value;
+      const language = languageSelect.value;
 
       statusEl.classList.remove("error");
 
@@ -469,7 +556,15 @@
       statusEl.textContent = "Generating lines...";
       resultsEl.innerHTML = "";
 
+      const languageInstruction =
+        language === "Hinglish"
+          ? "Write in natural Hinglish (Hindi written in Roman/Latin alphabet, everyday creator style)."
+          : language === "Hindi"
+            ? "Write in natural Hindi (Devanagari script)."
+            : "Write in natural, punchy English.";
+
       const prompt = `Write exactly 6 ${format} options on the topic "${topic}".
+${languageInstruction}
 
 Strict formatting rules:
 - Separate each option using "|||" on a single line, with NO line breaks inside an option.
@@ -506,7 +601,7 @@ Strict formatting rules:
           throw new Error("No lines were generated. Please try again.");
         }
 
-        statusEl.textContent = `${lines.length} ${format} options ready:`;
+        statusEl.textContent = `${lines.length} ${format} options (${language}) ready:`;
         renderItems(lines);
       } catch (err) {
         statusEl.classList.add("error");
