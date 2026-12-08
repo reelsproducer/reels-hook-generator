@@ -230,6 +230,37 @@
 
     .key-row { margin-top: 10px; }
 
+    .quick-steps {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: #334155;
+    }
+
+    .quick-steps ol {
+      margin: 4px 0 6px;
+      padding-left: 18px;
+    }
+
+    .quick-steps li {
+      margin-bottom: 3px;
+    }
+
+    .studio-link {
+      display: inline-block;
+      margin-top: 2px;
+      font-weight: 700;
+      color: var(--indigo);
+      text-decoration: none;
+    }
+
+    .studio-link:hover {
+      text-decoration: underline;
+    }
+
     .hint {
       font-size: 0.76rem;
       color: var(--muted);
@@ -462,11 +493,22 @@
       </div>
 
       <details>
-        <summary>Gemini API Key Settings (Saved in Browser)</summary>
+        <summary>Gemini API Key Settings (30-Sec Free Setup)</summary>
         <div class="key-row">
-          <label for="apiKey">Google AI Studio API Key</label>
+          <div class="quick-steps">
+            <strong>Fastest way to get a free key:</strong>
+            <ol>
+              <li>Open Google AI Studio with your Google account.</li>
+              <li>Tap <strong>Get API key</strong> &rarr; <strong>Create API key</strong> &rarr; copy it.</li>
+              <li>Paste it below—done for next visits!</li>
+            </ol>
+            <a class="studio-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+              Open Google AI Studio &rarr;
+            </a>
+          </div>
+          <label for="apiKey" style="margin-top:10px;">Google AI Studio API Key</label>
           <input id="apiKey" type="password" placeholder="AIzaSy..." />
-          <div class="hint">Your key stays saved locally in this browser only.</div>
+          <div class="hint">Saved locally in your browser only—never uploaded to any server.</div>
         </div>
       </details>
 
