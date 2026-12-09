@@ -6,9 +6,9 @@
   <title>Hook &amp; Caption Studio — AI Content Generator</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f1f5ff;
       --surface: #ffffff;
-      --surface-alt: #f1f5f9;
+      --surface-alt: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -30,13 +30,13 @@
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.11), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(236, 72, 153, 0.11), transparent 34%),
-        radial-gradient(circle at 50% 95%, rgba(13, 148, 136, 0.08), transparent 40%),
+        radial-gradient(circle at 10% 5%, rgba(79, 70, 229, 0.16), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(236, 72, 153, 0.15), transparent 35%),
+        radial-gradient(circle at 50% 96%, rgba(13, 148, 136, 0.11), transparent 42%),
         var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 22px 14px 44px;
+      padding: 20px 14px 46px;
       min-height: 100vh;
     }
 
@@ -53,54 +53,86 @@
     .hero {
       text-align: center;
       margin-bottom: 18px;
+      padding: 18px 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(238,242,255,0.92) 55%, rgba(253,242,248,0.92) 100%);
+      border: 1px solid rgba(79, 70, 229, 0.16);
+      box-shadow: 0 10px 26px rgba(79, 70, 229, 0.08);
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--indigo);
-      background: linear-gradient(90deg, rgba(79, 70, 229, 0.12), rgba(236, 72, 153, 0.12));
+      background: #ffffff;
       border: 1px solid rgba(79, 70, 229, 0.22);
       padding: 5px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--indigo), var(--rose));
     }
 
     .hero h1 {
-      margin: 0 0 6px;
-      font-size: 1.7rem;
-      font-weight: 800;
+      margin: 0 0 5px;
+      font-size: 1.72rem;
+      font-weight: 850;
       letter-spacing: -0.025em;
-      background: linear-gradient(135deg, #0f172a 15%, var(--indigo) 65%, var(--violet) 100%);
+      background: linear-gradient(120deg, var(--indigo) 10%, var(--violet) 55%, var(--rose) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .hero p {
       margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
+      color: #475569;
+      font-size: 0.91rem;
+    }
+
+    .format-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .fmt-tab {
+      background: var(--surface-alt);
+      color: #334155;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .fmt-tab.active {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
     }
 
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.065);
       position: relative;
       overflow: hidden;
     }
@@ -120,7 +152,7 @@
       font-size: 0.84rem;
       color: var(--text);
       margin-bottom: 6px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .opt-tag {
@@ -133,7 +165,7 @@
       width: 100%;
       background: var(--surface-alt);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 11px 12px;
       font-size: 0.94rem;
@@ -155,21 +187,23 @@
     }
 
     .chip {
-      background: #ffffff;
-      color: #334155;
-      border: 1px solid var(--border);
       border-radius: 999px;
       padding: 5px 12px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
+      border: 1px solid transparent;
     }
 
+    .chip:nth-child(1) { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+    .chip:nth-child(2) { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .chip:nth-child(3) { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
+    .chip:nth-child(4) { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .chip:nth-child(5) { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
     .chip:hover {
-      border-color: var(--indigo);
-      color: var(--indigo);
-      background: rgba(79, 70, 229, 0.06);
+      transform: translateY(-1px);
     }
 
     .grid-2 {
@@ -181,14 +215,16 @@
 
     @media (max-width: 560px) {
       .grid-2 { grid-template-columns: 1fr; }
+      .format-tabs { gap: 6px; }
+      .fmt-tab { font-size: 0.75rem; padding: 8px 6px; }
     }
 
     .font-preview-box {
       margin-top: 8px;
       padding: 9px 12px;
-      border-radius: 10px;
-      background: #ffffff;
-      border: 1px dashed #cbd5e1;
+      border-radius: 11px;
+      background: linear-gradient(120deg, #f8fafc 0%, #eef2ff 100%);
+      border: 1px solid #dbeafe;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -196,11 +232,15 @@
     }
 
     .font-preview-label {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--muted);
-      font-weight: 700;
+      color: var(--indigo);
+      font-weight: 800;
+      background: #ffffff;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid #c7d2fe;
       flex-shrink: 0;
     }
 
@@ -210,7 +250,7 @@
       letter-spacing: var(--caption-spacing);
       text-transform: var(--caption-transform);
       font-size: 0.92rem;
-      color: var(--indigo);
+      color: #1e1b4b;
       text-align: right;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -219,10 +259,10 @@
 
     .key-box {
       margin-top: 16px;
-      background: var(--surface-alt);
-      border-radius: 14px;
+      background: linear-gradient(135deg, #f8faff 0%, #f5f3ff 100%);
+      border-radius: 15px;
       padding: 13px 14px;
-      border: 1px solid var(--border);
+      border: 1px solid #d8dff0;
     }
 
     .key-header {
@@ -261,7 +301,7 @@
 
     .quick-steps {
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: #ffffff;
       border: 1px solid var(--border);
       font-size: 0.78rem;
@@ -308,7 +348,7 @@
       border-radius: 10px;
       padding: 10px 11px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
       transition: all 0.15s ease;
@@ -333,18 +373,19 @@
     .btn {
       width: 100%;
       margin-top: 16px;
-      padding: 13px 16px;
+      padding: 13.5px 16px;
       border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 55%, var(--rose) 100%);
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 52%, var(--rose) 100%);
       color: #ffffff;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.24);
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.28);
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
     .btn:active { transform: scale(0.99); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -360,7 +401,7 @@
     .status {
       color: var(--muted);
       font-size: 0.86rem;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .status.error { color: var(--err); }
@@ -369,9 +410,9 @@
       display: none;
       background: #ffffff;
       color: var(--indigo);
-      border: 1px solid rgba(79, 70, 229, 0.35);
-      border-radius: 9px;
-      padding: 6px 11px;
+      border: 1.5px solid rgba(79, 70, 229, 0.35);
+      border-radius: 10px;
+      padding: 6px 12px;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
@@ -388,17 +429,17 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-left: 4px solid var(--indigo);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 13px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
       animation: popIn 0.22s ease both;
     }
 
-    .item:nth-child(3n+2) { border-left-color: var(--violet); }
-    .item:nth-child(3n+3) { border-left-color: var(--rose); }
+    .item:nth-child(3n+2) { border-left-color: var(--violet); background: linear-gradient(180deg, #ffffff 0%, #faf8ff 100%); }
+    .item:nth-child(3n+3) { border-left-color: var(--rose); background: linear-gradient(180deg, #ffffff 0%, #fff9fc 100%); }
 
     .item-top {
       display: flex;
@@ -408,10 +449,10 @@
 
     .num {
       font-size: 0.74rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--indigo);
-      background: rgba(79, 70, 229, 0.1);
-      border-radius: 7px;
+      background: rgba(79, 70, 229, 0.11);
+      border-radius: 8px;
       padding: 2px 8px;
       margin-top: 2px;
       flex-shrink: 0;
@@ -457,7 +498,7 @@
       border-radius: 9px;
       padding: 6px 11px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -520,6 +561,12 @@
     </div>
 
     <div class="panel">
+      <div class="format-tabs" id="formatTabs">
+        <button type="button" class="fmt-tab active" data-format="Reels / Shorts Hook">Reels Hook</button>
+        <button type="button" class="fmt-tab" data-format="Instagram Caption">IG Caption</button>
+        <button type="button" class="fmt-tab" data-format="WhatsApp Status">WA Status</button>
+      </div>
+
       <label for="topic">Topic or Mood</label>
       <input id="topic" type="text" placeholder="e.g., Exam motivation, Gym grind, Late night focus..." />
 
@@ -651,6 +698,7 @@
     const keyBadge = document.getElementById("keyBadge");
     const topicInput = document.getElementById("topic");
     const formatSelect = document.getElementById("format");
+    const fmtTabs = document.querySelectorAll(".fmt-tab");
     const languageSelect = document.getElementById("language");
     const writingTypeSelect = document.getElementById("writingType");
     const emojiLevelSelect = document.getElementById("emojiLevel");
@@ -719,6 +767,22 @@
       applyFontStyle(fontStyleSelect.value);
     });
     applyFontStyle(fontStyleSelect.value);
+
+    function syncFormatTabs() {
+      fmtTabs.forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.format === formatSelect.value);
+      });
+    }
+
+    fmtTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        formatSelect.value = tab.dataset.format;
+        syncFormatTabs();
+      });
+    });
+
+    formatSelect.addEventListener("change", syncFormatTabs);
+    syncFormatTabs();
 
     function updateKeyBadge() {
       const hasKey = Boolean(apiKeyInput.value.trim());
