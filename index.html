@@ -40,6 +40,11 @@
       min-height: 100vh;
     }
 
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .wrap {
       max-width: 700px;
       margin: 0 auto;
@@ -287,7 +292,7 @@
 
     .key-input-wrap {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
     }
 
@@ -296,19 +301,25 @@
       background: #ffffff;
     }
 
-    .clear-key-btn {
+    .mini-btn {
       background: #ffffff;
       color: #475569;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 10px 11px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
+      transition: all 0.15s ease;
     }
 
-    .clear-key-btn:hover {
+    .mini-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .mini-btn.danger:hover {
       border-color: var(--err);
       color: var(--err);
     }
@@ -383,6 +394,7 @@
       flex-direction: column;
       gap: 10px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      animation: popIn 0.22s ease both;
     }
 
     .item:nth-child(3n+2) { border-left-color: var(--violet); }
@@ -417,11 +429,25 @@
       flex: 1;
     }
 
+    .item-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .item-actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: flex-end;
       gap: 7px;
+      margin-left: auto;
     }
 
     .action-btn {
@@ -453,6 +479,35 @@
       margin-top: 24px;
       font-size: 0.78rem;
       color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--indigo);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .privacy-note {
+      display: none;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 0.8rem;
+      color: #334155;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .privacy-note.open {
+      display: block;
+      animation: popIn 0.18s ease;
     }
   </style>
 </head>
@@ -565,7 +620,8 @@
         <label for="apiKey">Paste Your Free API Key</label>
         <div class="key-input-wrap">
           <input id="apiKey" type="password" placeholder="AIzaSy..." autocomplete="off" />
-          <button id="clearKeyBtn" class="clear-key-btn" type="button">Clear</button>
+          <button id="toggleKeyBtn" class="mini-btn" type="button">Show</button>
+          <button id="clearKeyBtn" class="mini-btn danger" type="button">Clear</button>
         </div>
         <div class="hint">Safe &amp; private: stored only in this browser on your device, never sent to any server except Google AI.</div>
       </div>
@@ -579,11 +635,18 @@
     </div>
     <div id="results" class="results"></div>
 
-    <div class="footer">Hook &amp; Caption Studio • Built for Creators</div>
+    <div class="footer">
+      Hook &amp; Caption Studio • Built for Creators •
+      <button id="privacyBtn" class="link-btn" type="button">Privacy</button>
+      <div id="privacyNote" class="privacy-note">
+        <strong>Privacy Note:</strong> Your Gemini API key is saved only in your browser's local storage and can be cleared anytime. Your topic and style choices are sent directly to Google's Gemini API to generate text. No personal account or backend database is used by this app.
+      </div>
+    </div>
   </div>
 
   <script>
     const apiKeyInput = document.getElementById("apiKey");
+    const toggleKeyBtn = document.getElementById("toggleKeyBtn");
     const clearKeyBtn = document.getElementById("clearKeyBtn");
     const keyBadge = document.getElementById("keyBadge");
     const topicInput = document.getElementById("topic");
@@ -598,6 +661,8 @@
     const statusEl = document.getElementById("status");
     const resultsEl = document.getElementById("results");
     const copyAllBtn = document.getElementById("copyAllBtn");
+    const privacyBtn = document.getElementById("privacyBtn");
+    const privacyNote = document.getElementById("privacyNote");
 
     const STORAGE_KEY = "hook_status_studio_gemini_key";
     let currentLines = [];
@@ -681,11 +746,21 @@
       updateKeyBadge();
     });
 
+    toggleKeyBtn.addEventListener("click", () => {
+      const isPassword = apiKeyInput.type === "password";
+      apiKeyInput.type = isPassword ? "text" : "password";
+      toggleKeyBtn.textContent = isPassword ? "Hide" : "Show";
+    });
+
     clearKeyBtn.addEventListener("click", () => {
       apiKeyInput.value = "";
       localStorage.removeItem(STORAGE_KEY);
       updateKeyBadge();
       apiKeyInput.focus();
+    });
+
+    privacyBtn.addEventListener("click", () => {
+      privacyNote.classList.toggle("open");
     });
 
     document.querySelectorAll(".chip").forEach((chip) => {
@@ -694,6 +769,19 @@
         topicInput.focus();
       });
     });
+
+    topicInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runGeneration();
+      }
+    });
+
+    function getCounts(text) {
+      const chars = text.length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      return `${words} words • ${chars} chars`;
+    }
 
     async function copyText(text, btn, defaultLabel) {
       try {
@@ -873,6 +961,7 @@ Strict formatting rules:
       lines.forEach((line, idx) => {
         const card = document.createElement("div");
         card.className = "item";
+        card.style.animationDelay = `${idx * 35}ms`;
 
         const top = document.createElement("div");
         top.className = "item-top";
@@ -887,6 +976,13 @@ Strict formatting rules:
 
         top.appendChild(num);
         top.appendChild(textDiv);
+
+        const bottom = document.createElement("div");
+        bottom.className = "item-bottom";
+
+        const meta = document.createElement("span");
+        meta.className = "meta-count";
+        meta.textContent = getCounts(line);
 
         const actions = document.createElement("div");
         actions.className = "item-actions";
@@ -916,8 +1012,11 @@ Strict formatting rules:
         actions.appendChild(shareBtn);
         actions.appendChild(copyBtn);
 
+        bottom.appendChild(meta);
+        bottom.appendChild(actions);
+
         card.appendChild(top);
-        card.appendChild(actions);
+        card.appendChild(bottom);
         resultsEl.appendChild(card);
       });
     }
